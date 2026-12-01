@@ -1,0 +1,159 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: jobflow-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-jobflow}
+      POSTGRES_USER: ${DB_USERNAME:-jobflow_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    ports:
+      # Mapped to host port 5433 by default to avoid colliding with a local Windows PostgreSQL on 5432
+      - "${DOCKER_DB_PORT:-5433}:5432"
+    volumes:
+      - jobflow_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-jobflow_user} -d $${POSTGRES_DB:-jobflow}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: jobflow-backend:local
+    container_name: jobflow-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: api
+      SERVER_PORT: 8080
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-jobflow}
+      DB_USERNAME: ${DB_USERNAME:-jobflow_user}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      JOBFLOW_ADMIN_EMAIL: ${JOBFLOW_ADMIN_EMAIL:-admin@jobflow.local}
+      JOBFLOW_ADMIN_NAME: ${JOBFLOW_ADMIN_NAME:-JobFlow Admin}
+      JOBFLOW_ADMIN_PASSWORD: ${JOBFLOW_ADMIN_PASSWORD:?Set JOBFLOW_ADMIN_PASSWORD in .env}
+      JOBFLOW_CORS_ALLOWED_ORIGINS: ${JOBFLOW_CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+      JOBFLOW_SCHEDULER_POLL_MS: ${JOBFLOW_SCHEDULER_POLL_MS:-3000}
+      JOBFLOW_WORKER_OFFLINE_THRESHOLD_SECONDS: ${JOBFLOW_WORKER_OFFLINE_THRESHOLD_SECONDS:-20}
+      SMTP_HOST: ${SMTP_HOST:-smtp.example.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_AUTH: ${SMTP_AUTH:-true}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      JOBFLOW_EMAIL_FROM: ${JOBFLOW_EMAIL_FROM:-no-reply@jobflow.local}
+      JOBFLOW_EMAIL_ALLOWLIST: ${JOBFLOW_EMAIL_ALLOWLIST:-@jobflow.local,@example.com}
+      JOBFLOW_EMAIL_MAX_PER_HOUR: ${JOBFLOW_EMAIL_MAX_PER_HOUR:-30}
+      JOBFLOW_HEALTH_CHECK_ALLOWED_HOSTS: ${JOBFLOW_HEALTH_CHECK_ALLOWED_HOSTS:-example.com,httpbin.org,api.github.com}
+      JOBFLOW_HEALTH_CHECK_CONNECT_TIMEOUT_MS: ${JOBFLOW_HEALTH_CHECK_CONNECT_TIMEOUT_MS:-5000}
+      JOBFLOW_HEALTH_CHECK_READ_TIMEOUT_MS: ${JOBFLOW_HEALTH_CHECK_READ_TIMEOUT_MS:-8000}
+      JOBFLOW_DEMO_MODE_ENABLED: ${JOBFLOW_DEMO_MODE_ENABLED:-false}
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q '\"UP\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+
+  worker-1:
+    image: jobflow-backend:local
+    container_name: jobflow-worker-1
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: worker
+      JOBFLOW_WORKER_ID: worker-1
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-jobflow}
+      DB_USERNAME: ${DB_USERNAME:-jobflow_user}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      JOBFLOW_WORKER_POLL_MS: ${JOBFLOW_WORKER_POLL_MS:-2000}
+      JOBFLOW_WORKER_HEARTBEAT_MS: ${JOBFLOW_WORKER_HEARTBEAT_MS:-5000}
+      JOBFLOW_WORKER_CLAIM_LEASE_SECONDS: ${JOBFLOW_WORKER_CLAIM_LEASE_SECONDS:-60}
+      JOBFLOW_WORKER_OFFLINE_THRESHOLD_SECONDS: ${JOBFLOW_WORKER_OFFLINE_THRESHOLD_SECONDS:-20}
+      JOBFLOW_WORKER_TASK_TIMEOUT_SECONDS: ${JOBFLOW_WORKER_TASK_TIMEOUT_SECONDS:-45}
+      JOBFLOW_WORKER_RECOVERY_POLL_MS: ${JOBFLOW_WORKER_RECOVERY_POLL_MS:-10000}
+      SMTP_HOST: ${SMTP_HOST:-smtp.example.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_AUTH: ${SMTP_AUTH:-true}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      JOBFLOW_EMAIL_FROM: ${JOBFLOW_EMAIL_FROM:-no-reply@jobflow.local}
+      JOBFLOW_EMAIL_ALLOWLIST: ${JOBFLOW_EMAIL_ALLOWLIST:-@jobflow.local,@example.com}
+      JOBFLOW_EMAIL_MAX_PER_HOUR: ${JOBFLOW_EMAIL_MAX_PER_HOUR:-30}
+      JOBFLOW_HEALTH_CHECK_ALLOWED_HOSTS: ${JOBFLOW_HEALTH_CHECK_ALLOWED_HOSTS:-example.com,httpbin.org,api.github.com}
+      JOBFLOW_HEALTH_CHECK_CONNECT_TIMEOUT_MS: ${JOBFLOW_HEALTH_CHECK_CONNECT_TIMEOUT_MS:-5000}
+      JOBFLOW_HEALTH_CHECK_READ_TIMEOUT_MS: ${JOBFLOW_HEALTH_CHECK_READ_TIMEOUT_MS:-8000}
+      JOBFLOW_DEMO_MODE_ENABLED: ${JOBFLOW_DEMO_MODE_ENABLED:-false}
+
+  worker-2:
+    image: jobflow-backend:local
+    container_name: jobflow-worker-2
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: worker
+      JOBFLOW_WORKER_ID: worker-2
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-jobflow}
+      DB_USERNAME: ${DB_USERNAME:-jobflow_user}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      JOBFLOW_WORKER_POLL_MS: ${JOBFLOW_WORKER_POLL_MS:-2000}
+      JOBFLOW_WORKER_HEARTBEAT_MS: ${JOBFLOW_WORKER_HEARTBEAT_MS:-5000}
+      JOBFLOW_WORKER_CLAIM_LEASE_SECONDS: ${JOBFLOW_WORKER_CLAIM_LEASE_SECONDS:-60}
+      JOBFLOW_WORKER_OFFLINE_THRESHOLD_SECONDS: ${JOBFLOW_WORKER_OFFLINE_THRESHOLD_SECONDS:-20}
+      JOBFLOW_WORKER_TASK_TIMEOUT_SECONDS: ${JOBFLOW_WORKER_TASK_TIMEOUT_SECONDS:-45}
+      JOBFLOW_WORKER_RECOVERY_POLL_MS: ${JOBFLOW_WORKER_RECOVERY_POLL_MS:-10000}
+      SMTP_HOST: ${SMTP_HOST:-smtp.example.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_AUTH: ${SMTP_AUTH:-true}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      JOBFLOW_EMAIL_FROM: ${JOBFLOW_EMAIL_FROM:-no-reply@jobflow.local}
+      JOBFLOW_EMAIL_ALLOWLIST: ${JOBFLOW_EMAIL_ALLOWLIST:-@jobflow.local,@example.com}
+      JOBFLOW_EMAIL_MAX_PER_HOUR: ${JOBFLOW_EMAIL_MAX_PER_HOUR:-30}
+      JOBFLOW_HEALTH_CHECK_ALLOWED_HOSTS: ${JOBFLOW_HEALTH_CHECK_ALLOWED_HOSTS:-example.com,httpbin.org,api.github.com}
+      JOBFLOW_HEALTH_CHECK_CONNECT_TIMEOUT_MS: ${JOBFLOW_HEALTH_CHECK_CONNECT_TIMEOUT_MS:-5000}
+      JOBFLOW_HEALTH_CHECK_READ_TIMEOUT_MS: ${JOBFLOW_HEALTH_CHECK_READ_TIMEOUT_MS:-8000}
+      JOBFLOW_DEMO_MODE_ENABLED: ${JOBFLOW_DEMO_MODE_ENABLED:-false}
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: jobflow-frontend:local
+    container_name: jobflow-frontend
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${DOCKER_FRONTEND_PORT:-5173}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:80/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  jobflow_pgdata:
+    name: jobflow_pgdata

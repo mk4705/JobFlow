@@ -218,6 +218,10 @@ export function CreateJobPage() {
       const result = await createJob(requestBody);
       setCreatedJob(result);
       setName('');
+      if (jobType === 'SEND_EMAIL') {
+        setSubject('');
+        setMessage('');
+      }
     } catch (err) {
       setError(extractErrorMessage(err, 'Failed to create job.'));
     } finally {

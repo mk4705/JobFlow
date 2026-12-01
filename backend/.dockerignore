@@ -1,0 +1,11 @@
+target/
+.mvn/wrapper/maven-wrapper.jar
+.env
+.env.*
+*.env
+*.log
+.classpath
+.project
+.settings/
+.sts4-cache/
+.factorypath

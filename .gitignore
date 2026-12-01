@@ -31,3 +31,7 @@ Thumbs.db
 *.iml
 .vscode/*
 !.vscode/extensions.json
+
+# Local runtime logs & PID tracking
+.jobflow-runtime/
+.jobflow-pids.json

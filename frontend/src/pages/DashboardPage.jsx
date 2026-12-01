@@ -119,7 +119,7 @@ export function DashboardPage() {
       header: 'Worker',
       render: (row) =>
         row.claimedByWorkerId ? (
-          <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700">
+          <span className="inline-block whitespace-nowrap rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700">
             {row.claimedByWorkerId}
           </span>
         ) : (
@@ -246,6 +246,18 @@ export function DashboardPage() {
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                     <XAxis
                       dataKey="status"
+                      interval={0}
+                      tickFormatter={(val) =>
+                        ({
+                          SCHEDULED: 'Scheduled',
+                          PENDING: 'Pending',
+                          RUNNING: 'Running',
+                          RETRY_WAIT: 'Retry Wait',
+                          SUCCESS: 'Success',
+                          DEAD_LETTER: 'Dead Letter',
+                          CANCELLED: 'Cancelled',
+                        }[val] || val)
+                      }
                       tick={{ fontSize: 11, fill: '#475569' }}
                       axisLine={{ stroke: '#cbd5e1' }}
                       tickLine={false}

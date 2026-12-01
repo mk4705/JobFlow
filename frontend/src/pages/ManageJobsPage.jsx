@@ -27,6 +27,7 @@ export function ManageJobsPage() {
   const navigate = useNavigate();
 
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [jobType, setJobType] = useState('');
   const [paused, setPaused] = useState('');
   const [page, setPage] = useState(0);
@@ -38,9 +39,16 @@ export function ManageJobsPage() {
   const [notice, setNotice] = useState('');
   const [editingJob, setEditingJob] = useState(null);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
   const loadJobs = useCallback(async () => {
     try {
-      const response = await listJobs({ search, jobType, paused, page, size: 10 });
+      const response = await listJobs({ search: debouncedSearch, jobType, paused, page, size: 10 });
       setData(response);
       setError('');
     } catch (err) {
@@ -48,7 +56,7 @@ export function ManageJobsPage() {
     } finally {
       setLoading(false);
     }
-  }, [search, jobType, paused, page]);
+  }, [debouncedSearch, jobType, paused, page]);
 
   useEffect(() => {
     setLoading(true);
@@ -172,7 +180,7 @@ export function ManageJobsPage() {
           <div className="flex flex-wrap items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
             <Link
               to={`/jobs/${row.id}`}
-              className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
               title="View details & executions"
             >
               <Eye className="h-3.5 w-3.5" />
@@ -182,7 +190,7 @@ export function ManageJobsPage() {
               type="button"
               disabled={isBusy}
               onClick={() => handleRunNow(row)}
-              className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100 disabled:opacity-50"
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100 disabled:opacity-50"
               title="Queue an immediate execution"
             >
               <Play className="h-3.5 w-3.5" />
@@ -192,7 +200,7 @@ export function ManageJobsPage() {
               type="button"
               disabled={isBusy}
               onClick={() => setEditingJob(row)}
-              className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
               title="Update schedule"
             >
               <CalendarClock className="h-3.5 w-3.5" />
@@ -203,7 +211,7 @@ export function ManageJobsPage() {
                 type="button"
                 disabled={isBusy}
                 onClick={() => handlePauseToggle(row)}
-                className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium disabled:opacity-50 ${
+                className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-1 text-xs font-medium disabled:opacity-50 ${
                   row.paused
                     ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
                     : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'

@@ -57,7 +57,7 @@ const EXECUTION_STYLES = {
 export function ExecutionStatusBadge({ status }) {
   if (!status) {
     return (
-      <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-500">
+      <span className="inline-flex items-center whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-500">
         No Runs Yet
       </span>
     );
@@ -70,7 +70,7 @@ export function ExecutionStatusBadge({ status }) {
   const Icon = config.icon;
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${config.classes}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium ${config.classes}`}
     >
       <Icon className={`h-3.5 w-3.5 ${config.spin ? 'animate-spin' : ''}`} />
       {config.label}
@@ -92,7 +92,7 @@ export function JobTypeBadge({ jobType }) {
   const Icon = icons[jobType] || Globe;
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium ${
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium ${
         styles[jobType] || 'bg-slate-100 text-slate-700 border-slate-200'
       }`}
     >
@@ -105,14 +105,14 @@ export function JobTypeBadge({ jobType }) {
 export function ScheduleBadge({ scheduleType, paused }) {
   if (paused) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
         <PauseCircle className="h-3.5 w-3.5" />
         Paused ({SCHEDULE_TYPE_LABELS[scheduleType] || scheduleType})
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+    <span className="inline-flex items-center whitespace-nowrap rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
       {SCHEDULE_TYPE_LABELS[scheduleType] || scheduleType}
     </span>
   );
@@ -122,7 +122,7 @@ export function WorkerStatusBadge({ status }) {
   const online = status === 'ONLINE';
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
         online
           ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
           : 'border-slate-200 bg-slate-100 text-slate-600'

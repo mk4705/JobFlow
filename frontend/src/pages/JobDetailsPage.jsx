@@ -164,7 +164,7 @@ export function JobDetailsPage() {
       header: 'Worker',
       render: (row) =>
         row.claimedByWorkerId ? (
-          <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700">
+          <span className="inline-block whitespace-nowrap rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700">
             {row.claimedByWorkerId}
           </span>
         ) : (

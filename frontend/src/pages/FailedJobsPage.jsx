@@ -93,7 +93,7 @@ export function FailedJobsPage() {
       key: 'lastError',
       header: 'Failure Reason',
       render: (row) => (
-        <p className="max-w-md text-xs text-rose-700" title={row.lastError || ''}>
+        <p className="max-w-md break-words text-xs text-rose-700" title={row.lastError || ''}>
           {row.lastError || 'Execution exhausted retries'}
         </p>
       ),
@@ -125,14 +125,14 @@ export function FailedJobsPage() {
           <button
             type="button"
             onClick={() => setRetryingExec(row)}
-            className="inline-flex items-center gap-1 rounded-md bg-blue-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+            className="inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-blue-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
           >
             <RotateCw className="h-3.5 w-3.5" />
             Manual Retry
           </button>
           <Link
             to={`/executions/${row.id}`}
-            className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
             <History className="h-3.5 w-3.5" />
             History
