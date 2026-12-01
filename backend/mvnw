@@ -1,0 +1,42 @@
+#!/bin/sh
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#    https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+
+set -eu
+MVNW_BASEDIR=$(cd "$(dirname "$0")" && pwd)
+MVNW_URL=$(grep '^distributionUrl=' "$MVNW_BASEDIR/.mvn/wrapper/maven-wrapper.properties" | cut -d= -f2-)
+MVN_USER_HOME="${MAVEN_USER_HOME:-$HOME/.m2}"
+HASH=$(printf '%s' "$MVNW_URL" | sha256sum | cut -c1-8)
+DEST="$MVN_USER_HOME/wrapper/dists/apache-maven-$HASH"
+
+if ! find "$DEST" -name mvn -type f 2>/dev/null | grep -q .; then
+  mkdir -p "$DEST"
+  ZIP="$DEST/maven.zip"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL "$MVNW_URL" -o "$ZIP"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -q "$MVNW_URL" -O "$ZIP"
+  else
+    echo "curl or wget is required to download Maven" >&2
+    exit 1
+  fi
+  unzip -q "$ZIP" -d "$DEST"
+  rm -f "$ZIP"
+fi
+
+MVN_BIN=$(find "$DEST" -name mvn -type f | head -n 1)
+exec "$MVN_BIN" "$@"

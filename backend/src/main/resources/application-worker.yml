@@ -1,0 +1,11 @@
+spring:
+  main:
+    web-application-type: none
+  flyway:
+    enabled: false
+
+jobflow:
+  scheduler:
+    enabled: false
+  worker:
+    enabled: true
