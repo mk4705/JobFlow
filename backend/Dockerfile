@@ -6,9 +6,12 @@ FROM eclipse-temurin:21-jdk-alpine AS builder
 WORKDIR /workspace
 
 # Copy Maven wrapper and pom.xml first to cache dependency downloads
+RUN apk add --no-cache curl unzip
 COPY .mvn .mvn
 COPY mvnw pom.xml ./
-RUN sed -i 's/\r$//' mvnw && chmod +x mvnw && ./mvnw -B dependency:go-offline
+RUN sed -i 's/\r$//' mvnw .mvn/wrapper/maven-wrapper.properties \
+    && chmod +x mvnw \
+    && ./mvnw -B dependency:go-offline
 
 # Copy application source and package the executable JAR
 COPY src src
